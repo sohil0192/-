@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>سين جيم - النسخة المصرية</title> <style>
+ * {
+ margin: 0;
+ padding: 0;
+ box-sizing: border-box;
+ }
+
+```
+ body {
+ font-family: 'Arial', sans-serif;
+ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+ min-height: 100vh;
+ direction: rtl;
+ }
+
+ .container {
+ max-width: 1400px;
+ margin: 0 auto;
+ padding: 20px;
+ }
+
+ .header {
+ text-align: center;
+ margin-bottom: 30px;
+ }
+
+ .title {
+ font-size: 3rem;
+ color: #fff;
+ text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+ margin-bottom: 10px;
+ }
+
+ .subtitle {
+ font-size: 1.2rem;
+ color: #f0f0f0;
+ margin-bottom: 20px;
+ }
+
+ .team-setup, .game-board, .question-modal, .winner-modal {
+ background: rgba(255,255,255,0.95);
+ border-radius: 20px;
+ padding: 30px;
+ margin-bottom: 20px;
+ box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+ }
+
+ .team-input {
+ display: flex;
+ gap: 20px;
+ margin-bottom: 20px;
+ flex-wrap: wrap;
+ }
+
+ .team-section {
+ flex: 1;
+ min-width: 300px;
+ }
+
+ .team-section h3 {
+ color: #333;
+ margin-bottom: 15px;
+ font-size: 1.5rem;
+ }
+
+ input[type="text"] {
+ width: 100%;
+ padding: 12px;
+ border: 2px solid #ddd;
+ border-radius: 8px;
+ font-size: 1.1rem;
+ margin-bottom: 15px;
+ }
+
+ .category-selection {
+ margin-top: 20px;
+ }
+
+ .category-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+ gap: 10px;
+ margin-bottom: 20px;
+ }
+
+ .category-item {
+ background: #f8f9fa;
+ border: 2px solid #ddd;
+ border-radius: 8px;
+ padding: 10px;
+ text-align: center;
+ cursor: pointer;
+ transition: all 0.3s ease;
+ }
+
+ .category-item:hover {
+ border-color: #007bff;
+ background: #e7f3ff;
+ }
+
+ .category-item.selected {
+ background: #007bff;
+ color: white;
+ border-color: #0056b3;
+ }
+
+ .btn {
+ background: linear-gradient(45deg, #667eea, #764ba2);
+ color: white;
+ border: none;
+ padding: 15px 30px;
+ border-radius: 25px;
+ font-size: 1.1rem;
+ cursor: pointer;
+ transition: all 0.3s ease;
+ margin: 5px;
+ }
+
+ .btn:hover {
+ transform: translateY(-2px);
+ box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+ }
+
+ .scoreboard {
+ display: flex;
+ justify-content: space-around;
+ margin-bottom: 20px;
+ text-align: center;
+ }
+
+ .team-score {
+ background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+ color: white;
+ padding: 20px;
+ border-radius: 15px;
+ min-width: 200px;
+ }
+
+ .team1-score {
+ background: linear-gradient(45deg, #3742fa, #2f3542);
+ }
+
+ .team2-score {
+ background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+ }
+
+ .current-turn {
+ text-align: center;
+ margin: 20px 0;
+ font-size: 1.3rem;
+ color: #333;
+ font-weight: bold;
+ }
+
+ .categories-board {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+ gap: 20px;
+ margin-top: 20px;
+ }
+
+ .category {
+ background: #fff;
+ border-radius: 15px;
+ padding: 20px;
+ box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+ }
+
+ .category-title {
+ text-align: center;
+ font-size: 1.3rem;
+ color: #333;
+ margin-bottom: 15px;
+ font-weight: bold;
+ background: linear-gradient(45deg, #667eea, #764ba2);
+ color: white;
+ padding: 10px;
+ border-radius: 8px;
+ }
+
+ .questions-grid {
+ display: grid;
+ grid-template-columns: repeat(2, 1fr);
+ gap: 10px;
+ }
+
+ .question-btn {
+ background: linear-gradient(45deg, #2ed573, #1e90ff);
+ color: white;
+ border: none;
+ padding: 15px;
+ border-radius: 8px;
+ font-size: 1rem;
+ cursor: pointer;
+ transition: all 0.3s ease;
+ font-weight: bold;
+ }
+
+ .question-btn:hover {
+ transform: scale(1.05);
+ }
+
+ .question-btn:disabled {
+ background: #ccc;
+ cursor: not-allowed;
+ transform: none;
+ }
+
+ .modal {
+ display: none;
+ position: fixed;
+ top: 0;
+ left: 0;
+ width: 100%;
+ height: 100%;
+ background: rgba(0,0,0,0.8);
+ z-index: 1000;
+ }
+
+ .modal-content {
+ position: absolute;
+ top: 50%;
+ left: 50%;
+ transform: translate(-50%, -50%);
+ background: white;
+ padding: 30px;
+ border-radius: 20px;
+ max-width: 600px;
+ width: 90%;
+ text-align: center;
+ }
+
+ .question-text {
+ font-size: 1.4rem;
+ color: #333;
+ margin-bottom: 20px;
+ line-height: 1.6;
+ }
+
+ .points-display {
+ font-size: 2rem;
+ color: #667eea;
+ font-weight: bold;
+ margin-bottom: 30px;
+ }
+
+ .answer-buttons {
+ display: flex;
+ gap: 15px;
+ justify-content: center;
+ flex-wrap: wrap;
+ }
+
+ .correct-btn {
+ background: linear-gradient(45deg, #2ed573, #17a2b8);
+ }
+
+ .wrong-btn {
+ background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+ }
+
+ .hidden {
+ display: none !important;
+ }
+
+ .winner-announcement {
+ font-size: 2.5rem;
+ color: #667eea;
+ margin-bottom: 20px;
+ font-weight: bold;
+ }
+
+ .final-score {
+ font-size: 1.5rem;
+ color: #333;
+ margin-bottom: 30px;
+ }
+
+ @media (max-width: 768px) {
+ .title {
+ font-size: 2rem;
+ }
+ 
+ .categories-board {
+ grid-template-columns: 1fr;
+ }
+ 
+ .team-input {
+ flex-direction: column;
+ }
+ 
+ .scoreboard {
+ flex-direction: column;
+ gap: 15px;
+ }
+ }
+
+ .pulse {
+ animation: pulse 2s infinite;
+ }
+
+ @keyframes pulse {
+ 0% { transform: scale(1); }
+ 50% { transform: scale(1.05); }
+ 100% { transform: scale(1); }
+ }
+</style>
+```
+
+</head>
+<body>
+ <div class="container">
+ <div class="header">
+ <h1 class="title"> سين جيم</h1> <p class="subtitle">النسخة المصرية الأصلية</p> </div>
+
+```
+ <!-- إعداد الفرق -->
+ <div id="team-setup" class="team-setup">
+ <div class="team-input">
+ <div class="team-section">
+ <h3> الفريق الأول</h3>
+ <input type="text" id="team1-name" placeholder="اسم الفريق الأول" value="الزمالك">
+ </div>
+ <div class="team-section">
+ <h3> الفريق الثاني</h3>
+ <input type="text" id="team2-name" placeholder="اسم الفريق الثاني" value="الأهلي">
+ </div>
+ </div>
+
+ <div class="category-selection">
+ <h3>اختر 3 أقسام مفضلة لكل فريق:</h3>
+ <div id="team1-categories">
+ <h4 style="color: #3742fa;"> أقسام الفريق الأول (اختر 3):</h4>
+ <div class="category-grid" id="team1-category-grid"></div>
+ </div>
+ <div id="team2-categories" style="margin-top: 20px;">
+ <h4 style="color: #ff6b6b;"> أقسام الفريق الثاني (اختر 3):</h4>
+ <div class="category-grid" id="team2-category-grid"></div>
+ </div>
+ </div>
+
+ <div style="text-align: center; margin-top: 20px;">
+ <button class="btn" onclick="startGame()"> ابدأ اللعبة</button>
+ </div>
+ </div>
+
+ <!-- لوحة اللعبة --> <div id="game-board" class="game-board hidden">
+ <div class="scoreboard">
+ <div class="team-score team1-score">
+ <h3 id="team1-display">الفريق الأول</h3>
+ <div id="team1-score" style="font-size: 2rem;">0</div>
+ </div>
+ <div class="team-score team2-score">
+ <h3 id="team2-display">الفريق الثاني</h3>
+ <div id="team2-score" style="font-size: 2rem;">0</div>
+ </div>
+ </div>
+
+ <div class="current-turn" id="current-turn">
+ دور الفريق الأول
+ </div>
+
+ <div class="categories-board" id="categories-board"></div>
+
+ <div style="text-align: center; margin-top: 20px;">
+ <button class="btn" onclick="resetGame()"> لعبة جديدة</button>
+ </div>
+ </div>
+</div>
+
+<!-- نافذة السؤال --><div id="question-modal" class="modal">
+ <div class="modal-content">
+ <div class="points-display" id="question-points"></div>
+ <div class="question-text" id="question-text"></div>
+ <div class="answer-buttons">
+ <button class="btn correct-btn" onclick="answerQuestion(true)"> إجابة صحيحة</button>
+ <button class="btn wrong-btn" onclick="answerQuestion(false)"> إجابة خاطئة</button>
+ </div>
+ </div>
+</div>
+
+<!-- نافذة الفائز --><div id="winner-modal" class="modal">
+ <div class="modal-content">
+ <div class="winner-announcement" id="winner-text"></div>
+ <div class="final-score" id="final-scores"></div>
+ <button class="btn" onclick="resetGame()"> لعبة جديدة</button>
+ </div>
+</div>
+
+<script>
+ const categories = [ 'التاريخ المصري', 'الجغرافيا', 'الأدب والشعر', 'العلوم', 'الرياضة', 'السينما المصرية', 'الموسيقى والطرب', 'الثقافة العامة', 'الدين والفقه', 'الفنون', 'الاختراعات', 'الشخصيات المشهورة'
+ ];
+
+ const questions = {
+ 'التاريخ المصري': [
+ { question: 'من هو الملك الذي وحد مصر العليا والسفلى؟', points: 100 },
+ { question: 'في أي عام تم افتتاح قناة السويس؟', points: 200 },
+ { question: 'من قائد ثورة 23 يوليو 1952؟', points: 300 },
+ { question: 'أين يقع معبد أبو سمبل؟', points: 400 }, { question: 'من هو الرئيس المصري الذي حكم لأطول فترة؟', points: 500 }, { question: 'ما اسم المعركة التي انتصر فيها صلاح الدين على الصليبيين؟', points: 600 } ],
+ 'الجغرافيا': [
+ { question: 'ما هي أطول أنهار العالم؟', points: 100 },
+ { question: 'كم محافظة في مصر؟', points: 200 },
+ { question: 'ما هي عاصمة أستراليا؟', points: 300 },
+ { question: 'أين تقع صحراء كالاهاري؟', points: 400 },
+ { question: 'ما هو أعمق خندق في المحيطات؟', points: 500 }, { question: 'أي دولة لها أطول خط ساحلي في العالم؟', points: 600 } ],
+ 'الأدب والشعر': [
+ { question: 'من كتب رواية "زقاق المدق"؟', points: 100 },
+ { question: 'من هو شاعر النيل؟', points: 200 },
+ { question: 'ما هو أول ديوان شعر لأحمد شوقي؟', points: 300 },
+ { question: 'من كتب رواية "الأسود يليق بك"؟', points: 400 }, { question: 'في أي عام حصل نجيب محفوظ على جائزة نوبل؟', points: 500 }, { question: 'من كتب ملحمة "الإلياذة والأوديسة"؟', points: 600 } ],
+ 'العلوم': [
+ { question: 'كم عدد عظام الإنسان البالغ؟', points: 100 },
+ { question: 'ما هو الرمز الكيميائي للذهب؟', points: 200 },
+ { question: 'من اكتشف قانون الجاذبية؟', points: 300 },
+ { question: 'كم عدد الكروموسومات في الإنسان؟', points: 400 },
+ { question: 'ما هي أسرع سرعة في الكون؟', points: 500 },
+ { question: 'من وضع نظرية التطور؟', points: 600 }
+ ],
+ 'الرياضة': [ { question: 'في أي عام فازت مصر بكأس الأمم الأفريقية لأول مرة؟', points: 100 }, { question: 'كم عدد لاعبي كرة السلة في الملعب؟', points: 200 }, { question: 'من هو أول مصري يفوز بميدالية أولمبية؟', points: 300 }, { question: 'في أي رياضة اشتهر محمد صلاح؟', points: 400 }, { question: 'كم مرة فازت مصر بكأس العالم لكرة اليد؟', points: 500 }, { question: 'من هو أول عربي يصل لنهائي ويمبلدون؟', points: 600 }
+ ],
+ 'السينما المصرية': [
+ { question: 'من بطل فيلم "الكيت كات"؟', points: 100 }, { question: 'في أي عام تم إنتاج فيلم "ليلة القبض على فاطمة"؟', points: 200 }, { question: 'من أخرج فيلم "القاهرة 30"؟', points: 300 },
+ { question: 'ما هو آخر أفلام الراحل عبد الحليم حافظ؟', points: 400 },
+ { question: 'من كتب سيناريو فيلم "الزوجة الثانية"؟', points: 500 }, { question: 'كم مرة حصل عادل إمام على جائزة أفضل ممثل في مهرجان القاهرة؟', points: 600 } ],
+ 'الموسيقى والطرب': [
+ { question: 'من لحن أغنية "الأطلال"؟', points: 100 },
+ { question: 'كم عدد أوتار العود؟', points: 200 },
+ { question: 'من غنى "يا مسافر"؟', points: 300 },
+ { question: 'في أي عام توفي محمد عبد الوهاب؟', points: 400 }, { question: 'من كتب كلمات أغنية "الليلة دي"؟', points: 500 }, { question: 'ما هي آخر أوبريت قدمه محمد فوزي؟', points: 600 }
+ ],
+ 'الثقافة العامة': [ { question: 'كم عدد أيام السنة الكبيسة؟', points: 100 }, { question: 'ما هو أكبر كوكب في المجموعة الشمسية؟', points: 200 }, { question: 'في أي قارة تقع البرازيل؟', points: 300 },
+ { question: 'ما هي عملة اليابان؟', points: 400 },
+ { question: 'كم عدد محيطات العالم؟', points: 500 },
+ { question: 'أين يقع برج بيزا المائل؟', points: 600 }
+ ],
+ 'الدين والفقه': [
+ { question: 'كم عدد سور القرآن الكريم؟', points: 100 },
+ { question: 'في أي عام هجري كانت غزوة بدر؟', points: 200 },
+ { question: 'كم عدد أركان الإسلام؟', points: 300 },
+ { question: 'من هو خطيب الأنبياء؟', points: 400 },
+ { question: 'كم مرة ذكر اسم "محمد" في القرآن؟', points: 500 },
+ { question: 'ما هي أطول سورة في القرآن؟', points: 600 }
+ ],
+ 'الفنون': [
+ { question: 'من رسم لوحة "الموناليزا"؟', points: 100 },
+ { question: 'في أي دولة يقع متحف اللوفر؟', points: 200 },
+ { question: 'من النحات الذي أبدع تمثال "داود"؟', points: 300 },
+ { question: 'ما هو الفن الذي اشتهرت به مصر القديمة؟', points: 400 },
+ { question: 'من رسم لوحة "ليلة النجوم"؟', points: 500 },
+ { question: 'في أي عصر ظهر فن "الباروك"؟', points: 600 }
+ ],
+ 'الاختراعات': [
+ { question: 'من اخترع المصباح الكهربائي؟', points: 100 },
+ { question: 'في أي عام تم اختراع الهاتف؟', points: 200 },
+ { question: 'من اخترع أول كمبيوتر؟', points: 300 },
+ { question: 'أين تم اختراع البارود؟', points: 400 },
+ { question: 'من اخترع التلسكوب؟', points: 500 },
+ { question: 'في أي عام تم اختراع الإنترنت؟', points: 600 }
+ ],
+ 'الشخصيات المشهورة': [
+ { question: 'من هو مؤسس شركة مايكروسوفت؟', points: 100 },
+ { question: 'من هو أول رجل وصل للقمر؟', points: 200 },
+ { question: 'من كتب نظرية النسبية؟', points: 300 },
+ { question: 'من هو مؤسس الفيس بوك؟', points: 400 },
+ { question: 'من فاز بجائزة نوبل للسلام عام 1979؟', points: 500 },
+ { question: 'من هو أغنى رجل في العالم عام 2023؟', points: 600 }
+ ]
+ };
+
+ let gameState = {
+ team1Name: '',
+ team2Name: '',
+ team1Score: 0,
+ team2Score: 0,
+ currentTeam: 1,
+ selectedCategories: [],
+ team1Categories: [],
+ team2Categories: [],
+ usedQuestions: new Set()
+ };
+
+ // تهيئة اللعبة function initGame() {
+ createCategorySelectionGrids();
+ }
+
+ // إنشاء شبكات اختيار الأقسام function createCategorySelectionGrids() {
+ const team1Grid = document.getElementById('team1-category-grid');
+ const team2Grid = document.getElementById('team2-category-grid');
+ 
+ team1Grid.innerHTML = '';
+ team2Grid.innerHTML = '';
+ 
+ categories.forEach(category => {
+ const item1 = document.createElement('div');
+ item1.className = 'category-item';
+ item1.textContent = category;
+ item1.onclick = () => selectCategoryForTeam(category, 1, item1);
+ team1Grid.appendChild(item1);
+ 
+ const item2 = document.createElement('div');
+ item2.className = 'category-item';
+ item2.textContent = category;
+ item2.onclick = () => selectCategoryForTeam(category, 2, item2);
+ team2Grid.appendChild(item2);
+ });
+ }
+
+ // اختيار قسم للفريق function selectCategoryForTeam(category, team, element) {
+ const teamCategories = team === 1 ? gameState.team1Categories : gameState.team2Categories;
+ 
+ if (element.classList.contains('selected')) {
+ element.classList.remove('selected');
+ const index = teamCategories.indexOf(category);
+ if (index > -1) teamCategories.splice(index, 1);
+ } else if (teamCategories.length < 3) {
+ element.classList.add('selected');
+ teamCategories.push(category);
+ }
+ }
+
+ // بدء اللعبة function startGame() {
+ const team1Name = document.getElementById('team1-name').value || 'الفريق الأول';
+ const team2Name = document.getElementById('team2-name').value || 'الفريق الثاني';
+ 
+ if (gameState.team1Categories.length !== 3 || gameState.team2Categories.length !== 3) {
+ alert('يجب اختيار 3 أقسام لكل فريق!');
+ return;
+ }
+ 
+ gameState.team1Name = team1Name;
+ gameState.team2Name = team2Name;
+ gameState.selectedCategories = [...new Set([...gameState.team1Categories, ...gameState.team2Categories])];
+ 
+ document.getElementById('team-setup').classList.add('hidden');
+ document.getElementById('game-board').classList.remove('hidden');
+ 
+ document.getElementById('team1-display').textContent = team1Name;
+ document.getElementById('team2-display').textContent = team2Name;
+ 
+ createGameBoard();
+ updateCurrentTurn();
+ }
+
+ // إنشاء لوحة اللعبة function createGameBoard() {
+ const board = document.getElementById('categories-board');
+ board.innerHTML = '';
+ 
+ gameState.selectedCategories.forEach(category => {
+ const categoryDiv = document.createElement('div');
+ categoryDiv.className = 'category';
+ 
+ const title = document.createElement('div');
+ title.className = 'category-title';
+ title.textContent = category;
+ categoryDiv.appendChild(title);
+ 
+ const questionsGrid = document.createElement('div');
+ questionsGrid.className = 'questions-grid';
+ 
+ questions[category].forEach((q, index) => {
+ const btn = document.createElement('button');
+ btn.className = 'question-btn';
+ btn.textContent = `${q.points} نقطة`;
+ btn.onclick = () => showQuestion(category, index);
+ questionsGrid.appendChild(btn);
+ });
+ 
+ categoryDiv.appendChild(questionsGrid);
+ board.appendChild(categoryDiv);
+ });
+ }
+
+ // عرض السؤال
+ function showQuestion(category, questionIndex) {
+ const question = questions[category][questionIndex];
+ const questionKey = `${category}-${questionIndex}`;
+ 
+ if (gameState.usedQuestions.has(questionKey)) {
+ return;
+ }
+ 
+ document.getElementById('question-points').textContent = `${question.points} نقطة`;
+ document.getElementById('question-text').textContent = question.question;
+ document.getElementById('question-modal').style.display = 'block';
+ 
+ // حفظ معلومات السؤال الحالي
+ gameState.currentQuestion = { category, questionIndex, points: question.points };
+ }
+
+ // الإجابة على السؤال function answerQuestion(isCorrect) {
+ const { category, questionIndex, points } = gameState.currentQuestion;
+ const questionKey = `${category}-${questionIndex}`;
+ 
+ if (isCorrect) {
+ if (gameState.currentTeam === 1) {
+ gameState.team1Score += points;
+ document.getElementById('team1-score').textContent = gameState.team1Score;
+ } else {
+ gameState.team2Score += points;
+ document.getElementById('team2-score').textContent = gameState.team2Score;
+ }
+ }
+ 
+ // إخفاء السؤال
+ gameState.usedQuestions.add(questionKey);
+ const buttons = document.querySelectorAll('.question-btn');
+ buttons.forEach(btn => {
+ if (btn.textContent === `${points} نقطة` && !btn.disabled) {
+ btn.disabled = true;
+ btn.textContent = ' ';
+ }
+ });
+ 
+ // إخفاء النافذة
+ document.getElementById('question-modal').style.display = 'none';
+ 
+ // تغيير الدور
+ gameState.currentTeam = gameState.currentTeam === 1 ? 2 : 1;
+ updateCurrentTurn();
+ 
+ // فحص انتهاء اللعبة
+ checkGameEnd();
+ }
+
+ // تحديث الدور الحالي function updateCurrentTurn() {
+ const currentTurnDiv = document.getElementById('current-turn');
+ const teamName = gameState.currentTeam === 1 ? gameState.team1Name : gameState.team2Name;
+ currentTurnDiv.textContent = `دور ${teamName}`;
+ currentTurnDiv.className = `current-turn ${gameState.currentTeam === 1 ? 'pulse' : ''}`;
+ }
+
+ // فحص انتهاء اللعبة function checkGameEnd() {
+ const totalQuestions = gameState.selectedCategories.length * 6;
+ if (gameState.usedQuestions.size === totalQuestions) {
+ show
+```
